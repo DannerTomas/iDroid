@@ -915,6 +915,14 @@ func registryCmd(args []string) error {
 		if *camera || fl.NArg() > 1 {
 			usage()
 		}
+		// The system's version answers, which a cache made on a fresh Data volume can
+		// lack: third-party SDKs take a nil os_version as an error (gestalt.go). Not
+		// fatal: a cache that cannot be read leaves the boot as it was.
+		if wrote, err := ensureGestaltVersions(*root); err != nil {
+			fmt.Fprintf(os.Stderr, "gestalt: %v\n", err)
+		} else if wrote {
+			fmt.Println("gestalt: system version answers added")
+		}
 		made, err := refreshRegistry(*root, fl.Arg(0))
 		if made {
 			fmt.Println("registry: made again")
